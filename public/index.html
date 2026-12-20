@@ -1,0 +1,396 @@
+<!doctype html>
+<html lang="en" data-scheme="dark">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>FocusTube — YouTube playlists + Pomodoro focus</title>
+  <meta name="description" content="FocusTube: a YouTube playlist player with a built-in Pomodoro timer, timestamped notes and focus stats." />
+  <meta name="theme-color" content="#0d0f12" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" />
+  <!-- Applies the saved theme before first paint -->
+  <script src="/js/theme-core.js"></script>
+  <link rel="stylesheet" href="/css/styles.css" />
+  <script type="module" src="/js/app.js"></script>
+</head>
+<body>
+  <!-- SVG icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <symbol id="i-play" viewBox="0 0 24 24"><path fill="currentColor" d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></symbol>
+      <symbol id="i-pause" viewBox="0 0 24 24"><path fill="currentColor" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></symbol>
+      <symbol id="i-prev" viewBox="0 0 24 24"><path fill="currentColor" d="M6 5h2v14H6zM19 5.8v12.4a.8.8 0 0 1-1.25.66L9.5 13.1a1.3 1.3 0 0 1 0-2.2l8.25-5.76A.8.8 0 0 1 19 5.8z"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path fill="currentColor" d="M16 5h2v14h-2zM5 5.8v12.4a.8.8 0 0 0 1.25.66l8.25-5.76a1.3 1.3 0 0 0 0-2.2L6.25 5.14A.8.8 0 0 0 5 5.8z"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></symbol>
+      <symbol id="i-theater" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+      <symbol id="i-focus" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/></g></symbol>
+      <symbol id="i-palette" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 3a9 9 0 1 0 0 18c1.2 0 1.8-.8 1.8-1.7 0-1.2-1-1.6-1-2.6 0-1 .8-1.7 1.8-1.7H17a4 4 0 0 0 4-4C21 6.6 17 3 12 3z"/><g fill="currentColor"><circle cx="7.5" cy="11" r="1.4"/><circle cx="10" cy="7.2" r="1.4"/><circle cx="14.5" cy="7.2" r="1.4"/></g></symbol>
+      <symbol id="i-install" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 19h14"/></symbol>
+      <symbol id="i-help" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.6 2.6 0 0 1 5 .9c0 1.8-2.5 2.2-2.5 3.8"/></g><circle cx="12" cy="17.2" r="1.2" fill="currentColor"/></symbol>
+      <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+      <symbol id="i-trash" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M9 7V4.5h6V7M6.5 7l1 12.5h9l1-12.5M10 11v5M14 11v5"/></symbol>
+      <symbol id="i-shuffle" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M16 4h4v4M20 4l-6.5 6.5M4 20l6-6M16 20h4v-4M20 20 4 4"/></symbol>
+      <symbol id="i-loop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M17 2.5 20.5 6 17 9.5M3.5 11V9.5A3.5 3.5 0 0 1 7 6h13.5M7 21.5 3.5 18 7 14.5M20.5 13v1.5A3.5 3.5 0 0 1 17 18H3.5"/></symbol>
+      <symbol id="i-export" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 15V4M7.5 8.5 12 4l4.5 4.5M5 14v5h14v-5"/></symbol>
+      <symbol id="i-import" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 4v11M7.5 10.5 12 15l4.5-4.5M5 14v5h14v-5"/></symbol>
+      <symbol id="i-link" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10 14a4.5 4.5 0 0 0 6.4 0l3-3a4.5 4.5 0 0 0-6.4-6.4l-1 1M14 10a4.5 4.5 0 0 0-6.4 0l-3 3a4.5 4.5 0 0 0 6.4 6.4l1-1"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></symbol>
+      <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+      <symbol id="i-bookmark" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M6.5 3.5h11v17L12 16l-5.5 4.5z"/></symbol>
+      <symbol id="i-edit" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 20h4L19 9l-4-4L4 16zM13.5 6.5l4 4"/></symbol>
+      <symbol id="i-fullscreen" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+      <symbol id="i-back10" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3M4.5 4v4h4"/><text x="12.3" y="15.4" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" font-family="Inter,sans-serif">10</text></symbol>
+      <symbol id="i-fwd10" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3M19.5 4v4h-4"/><text x="11.7" y="15.4" font-size="7.5" font-weight="700" text-anchor="middle" fill="currentColor" font-family="Inter,sans-serif">10</text></symbol>
+      <symbol id="i-up" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 15 6-6 6 6"/></symbol>
+      <symbol id="i-down" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" d="m6 9 6 6 6-6"/></symbol>
+      <symbol id="i-tag" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3.5 12.5V4h8.5l8.5 8.5-8 8z"/><circle cx="8" cy="8.5" r="1.5" fill="currentColor"/></symbol>
+      <symbol id="i-target" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke-linecap="round"/></g></symbol>
+      <symbol id="i-expand" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/></symbol>
+      <symbol id="i-grip" viewBox="0 0 24 24"><g fill="currentColor"><circle cx="9" cy="7" r="1.5"/><circle cx="15" cy="7" r="1.5"/><circle cx="9" cy="12" r="1.5"/><circle cx="15" cy="12" r="1.5"/><circle cx="9" cy="17" r="1.5"/><circle cx="15" cy="17" r="1.5"/></g></symbol>
+      <symbol id="i-chart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M5 20V11M12 20V5M19 20v-6"/></symbol>
+    </defs>
+  </svg>
+
+  <!-- Animated background (gives the glass something to blur) -->
+  <div class="bg-scene" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topbar glass" id="topbar">
+    <a class="brand" href="#" id="brandLink" aria-label="FocusTube home">
+      <img src="/icons/icon.svg" alt="" width="28" height="28" />
+      <span>FocusTube</span>
+    </a>
+    <nav class="tabs" role="tablist" aria-label="Views">
+      <button class="tab" role="tab" id="tab-watch" aria-controls="view-watch" aria-selected="true" data-view="watch">Watch</button>
+      <button class="tab" role="tab" id="tab-stats" aria-controls="view-stats" aria-selected="false" data-view="stats" tabindex="-1">Stats</button>
+    </nav>
+    <button class="timer-chip" id="timerChip" type="button" aria-label="Timer: go to timer">
+      <span class="chip-dot" aria-hidden="true"></span><span id="timerChipText">25:00</span>
+    </button>
+    <div class="top-actions">
+      <button class="icon-btn" id="btnTheater" type="button" aria-pressed="false" aria-label="Theater mode (T)" title="Theater mode (T)"><svg><use href="#i-theater"/></svg></button>
+      <button class="icon-btn" id="btnFocus" type="button" aria-label="Focus mode (F)" title="Focus mode (F)"><svg><use href="#i-focus"/></svg></button>
+      <button class="icon-btn" id="btnTheme" type="button" aria-label="Theme colours" title="Theme colours" aria-expanded="false" aria-controls="themePanel"><svg><use href="#i-palette"/></svg></button>
+      <button class="icon-btn" id="btnInstall" type="button" aria-label="Install app" title="Install app" hidden><svg><use href="#i-install"/></svg></button>
+      <button class="icon-btn" id="btnHelp" type="button" aria-label="Help and tour" title="Help and tour"><svg><use href="#i-help"/></svg></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- ================= WATCH VIEW ================= -->
+    <section class="view view-watch" id="view-watch" role="tabpanel" aria-labelledby="tab-watch">
+      <div class="layout">
+        <div class="col col-left">
+          <div class="player-slot" id="playerSlot">
+            <div class="player-shell" id="playerShell">
+              <div class="mini-bar" id="miniBar">
+                <svg class="mini-grip" aria-hidden="true"><use href="#i-grip"/></svg>
+                <span class="mini-title" id="miniTitle">Mini player</span>
+                <button class="icon-btn sm" id="miniExpand" type="button" aria-label="Back to the full player"><svg><use href="#i-expand"/></svg></button>
+                <button class="icon-btn sm" id="miniClose" type="button" aria-label="Close mini player"><svg><use href="#i-x"/></svg></button>
+              </div>
+              <div class="player-frame">
+                <div id="ytPlayer"></div>
+                <div class="player-empty" id="playerEmpty">
+                  <svg class="yt-logo" viewBox="0 0 68 48" aria-hidden="true"><path fill="#ff0000" d="M66.5 7.7A8.5 8.5 0 0 0 60.5 1.6C55.2.2 34 .2 34 .2S12.8.2 7.5 1.6A8.5 8.5 0 0 0 1.5 7.7C.1 13 .1 24 .1 24s0 11 1.4 16.3a8.5 8.5 0 0 0 6 6.1C12.8 47.8 34 47.8 34 47.8s21.2 0 26.5-1.4a8.5 8.5 0 0 0 6-6.1C67.9 35 67.9 24 67.9 24s0-11-1.4-16.3z"/><path fill="#fff" d="M27 34V14l18 10z"/></svg>
+                  <p>Paste a YouTube link and press Add. Click a video in the playlist to play it.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <section class="card glass controls-card" aria-label="Playback controls">
+            <div class="seek">
+              <span class="time-label" id="timeCur">0:00</span>
+              <div class="seek-track">
+                <div class="seek-ab" id="seekAB" hidden></div>
+                <div class="seek-markers" id="seekMarkers"></div>
+                <input type="range" id="seekBar" min="0" max="1000" value="0" step="1" aria-label="Seek" disabled />
+              </div>
+              <span class="time-label" id="timeDur">0:00</span>
+            </div>
+            <div class="now-row">
+              <button class="icon-btn" id="btnPrev" type="button" aria-label="Previous video"><svg><use href="#i-prev"/></svg></button>
+              <button class="icon-btn accent" id="btnPlayPause" type="button" aria-label="Play (K)"><svg><use href="#i-play"/></svg></button>
+              <button class="icon-btn" id="btnNext" type="button" aria-label="Next video"><svg><use href="#i-next"/></svg></button>
+              <div class="now-title" id="nowTitle">Nothing playing</div>
+              <a class="btn ghost sm" id="openYT" href="https://www.youtube.com" target="_blank" rel="noopener" aria-disabled="true"><svg><use href="#i-external"/></svg><span>Open on YouTube</span></a>
+            </div>
+            <div class="tools-row" role="group" aria-label="Video tools">
+              <label class="inline-field"><span>Speed</span>
+                <select id="speedSel" aria-label="Playback speed">
+                  <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option>
+                  <option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
+                </select>
+              </label>
+              <button class="btn ghost sm" id="btnBack10" type="button" aria-label="Back 10 seconds (J)" title="Back 10 seconds (J)"><svg><use href="#i-back10"/></svg><span>10s</span></button>
+              <button class="btn ghost sm" id="btnFwd10" type="button" aria-label="Forward 10 seconds (L)" title="Forward 10 seconds (L)"><svg><use href="#i-fwd10"/></svg><span>10s</span></button>
+              <div class="ab-group" role="group" aria-label="A-B loop">
+                <button class="btn ghost sm" id="btnA" type="button" aria-pressed="false">A</button>
+                <button class="btn ghost sm" id="btnB" type="button" aria-pressed="false">B</button>
+                <button class="btn ghost sm" id="btnABClear" type="button" aria-label="Clear A-B loop" hidden><svg><use href="#i-x"/></svg></button>
+              </div>
+              <label class="inline-field"><span>Status</span>
+                <select id="statusSel" aria-label="Video status" disabled>
+                  <option value="new">Not started</option><option value="progress">In progress</option><option value="watched">Watched</option>
+                </select>
+              </label>
+            </div>
+          </section>
+
+          <section class="card glass notes-card" id="notesCard" aria-label="Notes and bookmarks">
+            <div class="card-head">
+              <div class="pills small" role="tablist" aria-label="Notes or bookmarks">
+                <button class="pill" role="tab" id="ntab-notes" aria-selected="true" aria-controls="notesPane" data-pane="notes">Notes</button>
+                <button class="pill" role="tab" id="ntab-bm" aria-selected="false" aria-controls="bmPane" data-pane="bm" tabindex="-1">Bookmarks</button>
+              </div>
+              <button class="btn ghost sm" id="btnExportNotes" type="button"><svg><use href="#i-export"/></svg><span>Export .md</span></button>
+            </div>
+            <div class="pane" id="notesPane" role="tabpanel" aria-labelledby="ntab-notes">
+              <form class="note-form" id="noteForm">
+                <input class="time-input" id="noteTime" value="0:00" aria-label="Note time (m:ss)" inputmode="numeric" />
+                <textarea id="noteText" rows="2" placeholder="Write a note at this moment…" aria-label="Note text"></textarea>
+                <button class="btn accent" type="submit">Add note</button>
+              </form>
+              <ul class="note-list" id="noteList" aria-label="Notes"></ul>
+            </div>
+            <div class="pane" id="bmPane" role="tabpanel" aria-labelledby="ntab-bm" hidden>
+              <form class="note-form bm-form" id="bmForm">
+                <input class="time-input" id="bmTime" value="0:00" aria-label="Bookmark time (m:ss)" inputmode="numeric" />
+                <input id="bmLabel" placeholder="Label (e.g. Key formula)" aria-label="Bookmark label" />
+                <button class="btn accent" type="submit"><svg><use href="#i-bookmark"/></svg><span>Bookmark</span></button>
+              </form>
+              <ul class="note-list" id="bmList" aria-label="Bookmarks"></ul>
+            </div>
+          </section>
+        </div>
+
+        <div class="col col-right">
+          <form class="card glass add-card" id="addForm" aria-label="Add videos">
+            <textarea id="addInput" rows="1" placeholder="Paste YouTube video or playlist URL (or several, separated by space/new line)" aria-label="YouTube video or playlist URLs"></textarea>
+            <button class="btn accent" type="submit"><svg><use href="#i-plus"/></svg><span>Add</span></button>
+          </form>
+
+          <section class="card glass timer-card" id="timerCard" aria-label="Pomodoro timer">
+            <button class="icon-btn sm corner" id="btnTimerFS" type="button" aria-label="Full-screen timer" title="Full-screen timer"><svg><use href="#i-fullscreen"/></svg></button>
+            <div class="pills" role="radiogroup" aria-label="Timer mode" id="modePills">
+              <button class="pill" role="radio" data-mode="focus" aria-checked="true">Focus</button>
+              <button class="pill" role="radio" data-mode="short" aria-checked="false">Short break</button>
+              <button class="pill" role="radio" data-mode="long" aria-checked="false">Long break</button>
+            </div>
+            <div class="chips" id="presetChips" aria-label="Timer presets"></div>
+            <div class="ring-wrap">
+              <svg class="ring" viewBox="0 0 176 176" aria-hidden="true">
+                <circle class="ring-track" cx="88" cy="88" r="80" />
+                <circle class="ring-progress" id="ringProgress" cx="88" cy="88" r="80" />
+              </svg>
+              <div class="ring-center">
+                <div class="ring-time" id="timerTime" role="timer" aria-live="off">25:00</div>
+                <div class="ring-mode" id="timerModeLabel">Focus</div>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button class="btn accent wide" id="timerStart" type="button">Start</button>
+              <button class="btn ghost" id="timerReset" type="button">Reset</button>
+              <button class="btn ghost" id="timerSkip" type="button">Skip</button>
+            </div>
+            <button class="link-btn" id="endEarly" type="button" hidden>End session early</button>
+            <p class="break-tip" id="breakTip" hidden></p>
+            <div class="goal-row">
+              <svg class="goal-ring" viewBox="0 0 36 36" aria-hidden="true">
+                <circle class="ring-track" cx="18" cy="18" r="15" />
+                <circle class="ring-progress" id="goalProgress" cx="18" cy="18" r="15" />
+              </svg>
+              <span id="goalText">Pomodoros today: 0 / 8</span>
+            </div>
+            <label class="field working-on"><span>Working on</span>
+              <select id="workingOn"></select>
+            </label>
+            <details class="timer-settings">
+              <summary>Timer settings</summary>
+              <div class="settings-grid">
+                <label class="field"><span>Focus (min)</span><input type="number" id="setFocus" min="1" max="180" /></label>
+                <label class="field"><span>Short break</span><input type="number" id="setShort" min="1" max="60" /></label>
+                <label class="field"><span>Long break</span><input type="number" id="setLong" min="1" max="90" /></label>
+                <label class="field"><span>Long break every</span><input type="number" id="setEvery" min="2" max="12" /></label>
+                <label class="field"><span>Daily goal</span><input type="number" id="setGoal" min="1" max="30" /></label>
+              </div>
+              <label class="switch"><input type="checkbox" id="setAuto" /><span class="switch-ui" aria-hidden="true"></span><span>Auto-start next session</span></label>
+              <label class="switch"><input type="checkbox" id="setStrict" /><span class="switch-ui" aria-hidden="true"></span><span>Strict mode (no pause/skip in focus)</span></label>
+              <button class="btn ghost sm" id="btnSavePreset" type="button"><svg><use href="#i-plus"/></svg><span>Save these as a preset</span></button>
+            </details>
+          </section>
+
+          <section class="card glass tasks-card" id="tasksCard" aria-labelledby="tasksTitle">
+            <div class="card-head"><h2 id="tasksTitle">Tasks</h2><span class="muted small" id="tasksSummary"></span></div>
+            <form class="task-form" id="taskForm">
+              <input id="taskInput" placeholder="Add a task…" aria-label="New task" maxlength="140" />
+              <select id="taskEst" aria-label="Estimated Pomodoros">
+                <option value="1">1🍅</option><option value="2" selected>2🍅</option><option value="3">3🍅</option><option value="4">4🍅</option>
+                <option value="5">5🍅</option><option value="6">6🍅</option><option value="7">7🍅</option><option value="8">8🍅</option>
+              </select>
+              <button class="icon-btn accent" type="submit" aria-label="Add task"><svg><use href="#i-plus"/></svg></button>
+            </form>
+            <ul class="task-list" id="taskList" aria-label="Task list"></ul>
+          </section>
+
+          <section class="card glass sounds-card" id="soundsCard" aria-labelledby="soundsTitle">
+            <div class="card-head"><h2 id="soundsTitle">Ambient sounds</h2></div>
+            <div class="sound-rows" id="soundRows"></div>
+          </section>
+
+          <section class="card glass playlist-card" id="playlistCard" aria-labelledby="plTitle">
+            <h2 class="sr-only" id="plTitle">Playlist</h2>
+            <div class="pl-head">
+              <select id="plSelect" aria-label="Choose playlist"></select>
+              <button class="btn ghost sm" id="plNew" type="button"><svg><use href="#i-plus"/></svg><span>New</span></button>
+              <button class="icon-btn sm" id="plDelete" type="button" aria-label="Delete playlist" title="Delete playlist"><svg><use href="#i-trash"/></svg></button>
+            </div>
+            <div class="pl-name-row">
+              <input id="plName" aria-label="Playlist name" maxlength="80" />
+              <span class="muted small" id="plCount">0 videos</span>
+            </div>
+            <div class="pl-tools">
+              <button class="btn ghost sm" id="plShuffle" type="button"><svg><use href="#i-shuffle"/></svg><span>Shuffle</span></button>
+              <button class="btn ghost sm" id="plLoop" type="button" aria-pressed="false"><svg><use href="#i-loop"/></svg><span>Loop off</span></button>
+              <button class="btn ghost sm" id="plExport" type="button"><svg><use href="#i-export"/></svg><span>Export</span></button>
+              <button class="btn ghost sm" id="plImport" type="button"><svg><use href="#i-import"/></svg><span>Import</span></button>
+              <button class="btn ghost sm" id="plShare" type="button"><svg><use href="#i-link"/></svg><span>Copy share link</span></button>
+              <input type="file" id="plImportFile" accept="application/json,.json" hidden />
+            </div>
+            <input class="search" id="plSearch" type="search" placeholder="Search titles…" aria-label="Search videos by title" />
+            <div class="chips tag-filters" id="tagFilters" aria-label="Filter by tag"></div>
+            <ul class="video-list" id="videoList" aria-label="Videos in playlist"></ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= STATS VIEW ================= -->
+    <section class="view view-stats" id="view-stats" role="tabpanel" aria-labelledby="tab-stats" hidden>
+      <div class="stats-head">
+        <h1>Focus stats</h1>
+        <div class="stats-actions">
+          <button class="btn ghost sm" id="exportAll" type="button"><svg><use href="#i-export"/></svg><span>Export all (JSON)</span></button>
+          <button class="btn ghost sm" id="importAll" type="button"><svg><use href="#i-import"/></svg><span>Import all</span></button>
+          <button class="btn ghost sm" id="exportCSV" type="button"><svg><use href="#i-export"/></svg><span>Sessions (CSV)</span></button>
+          <input type="file" id="importAllFile" accept="application/json,.json" hidden />
+        </div>
+      </div>
+      <div class="tiles" id="statTiles"></div>
+      <section class="card glass chart-card" aria-labelledby="chartTitle">
+        <div class="card-head">
+          <h2 id="chartTitle">Focus time</h2>
+          <div class="pills small" role="radiogroup" aria-label="Chart range" id="chartRange">
+            <button class="pill" role="radio" data-range="day" aria-checked="true">Day</button>
+            <button class="pill" role="radio" data-range="week" aria-checked="false">Week</button>
+            <button class="pill" role="radio" data-range="month" aria-checked="false">Month</button>
+          </div>
+        </div>
+        <div class="chart" id="chart"></div>
+      </section>
+      <section class="card glass heat-card" aria-labelledby="heatTitle">
+        <div class="card-head"><h2 id="heatTitle">Last 12 months</h2><span class="muted small">A streak day needs 10+ focus minutes</span></div>
+        <div class="heatmap-scroll"><div class="heatmap" id="heatmap"></div></div>
+        <div class="heat-legend" aria-hidden="true"><span>Less</span><i class="l0"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>More</span></div>
+      </section>
+      <div class="two-up">
+        <section class="card glass" aria-labelledby="perTaskTitle"><div class="card-head"><h2 id="perTaskTitle">By task</h2></div><div class="hbars" id="perTask"></div></section>
+        <section class="card glass" aria-labelledby="perPlTitle"><div class="card-head"><h2 id="perPlTitle">By playlist</h2></div><div class="hbars" id="perPlaylist"></div></section>
+      </div>
+      <section class="card glass" aria-labelledby="badgeTitle">
+        <div class="card-head"><h2 id="badgeTitle">Achievements</h2><span class="muted small" id="badgeCount"></span></div>
+        <div class="badges" id="badges"></div>
+      </section>
+    </section>
+  </main>
+
+  <!-- Theme panel -->
+  <aside class="theme-panel glass" id="themePanel" role="dialog" aria-modal="false" aria-labelledby="themeTitle" hidden>
+    <div class="card-head">
+      <h2 id="themeTitle">Theme</h2>
+      <button class="icon-btn sm" id="themeClose" type="button" aria-label="Close theme panel"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <div class="theme-body">
+      <h3>Presets</h3>
+      <div class="preset-grid" id="themePresets" role="radiogroup" aria-label="Theme presets"></div>
+      <h3>Accent colour</h3>
+      <div class="swatches" id="accentSwatches" role="radiogroup" aria-label="Accent colour"></div>
+      <h3>Custom colours</h3>
+      <div class="color-fields">
+        <label class="color-field"><input type="color" id="colBg" /><span>Background</span></label>
+        <label class="color-field"><input type="color" id="colSurface" /><span>Card surface</span></label>
+        <label class="color-field"><input type="color" id="colText" /><span>Text</span></label>
+      </div>
+      <h3>Glass</h3>
+      <div class="seg" role="radiogroup" aria-label="Glass or solid">
+        <button class="seg-btn" role="radio" id="glassOn" aria-checked="true">Glass on</button>
+        <button class="seg-btn" role="radio" id="glassOff" aria-checked="false">Solid</button>
+      </div>
+      <label class="range-field"><span>Blur <output id="blurOut">16px</output></span><input type="range" id="glassBlur" min="0" max="30" step="1" /></label>
+      <label class="range-field"><span>Transparency <output id="alphaOut">6%</output></span><input type="range" id="glassAlpha" min="2" max="90" step="1" aria-describedby="alphaHelp" /></label>
+      <p class="muted small" id="alphaHelp">Higher values make cards more opaque.</p>
+      <div class="contrast-warn" id="contrastWarn" role="status" aria-live="polite"></div>
+      <button class="btn ghost wide" id="themeReset" type="button">Reset to default</button>
+    </div>
+  </aside>
+
+  <!-- Confirm / prompt modal -->
+  <dialog class="modal glass" id="modal" aria-labelledby="modalTitle">
+    <form method="dialog" class="modal-form">
+      <h2 id="modalTitle"></h2>
+      <p id="modalBody" class="muted"></p>
+      <input id="modalInput" hidden />
+      <div class="modal-actions">
+        <button class="btn ghost" value="cancel" id="modalCancel">Cancel</button>
+        <button class="btn accent" value="ok" id="modalOk">OK</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Full-screen timer overlay -->
+  <div class="fs-overlay" id="fsOverlay" hidden>
+    <div class="fs-card glass" role="dialog" aria-label="Full-screen timer">
+      <div class="fs-mode" id="fsMode">Focus</div>
+      <div class="fs-time" id="fsTime">25:00</div>
+      <div class="fs-bar"><div id="fsBar"></div></div>
+      <div class="btn-row">
+        <button class="btn accent wide" id="fsStart" type="button">Start</button>
+        <button class="btn ghost" id="fsExit" type="button">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn glass exit-focus" id="exitFocus" type="button" hidden>Exit focus mode <kbd>Esc</kbd></button>
+
+  <!-- Onboarding tour -->
+  <div class="tour" id="tour" hidden>
+    <div class="tour-spot" id="tourSpot"></div>
+    <div class="tour-pop glass" id="tourPop" role="dialog" aria-modal="true" aria-labelledby="tourTitle" aria-describedby="tourText">
+      <div class="tour-step muted small" id="tourStep"></div>
+      <h2 id="tourTitle"></h2>
+      <p id="tourText"></p>
+      <div class="tour-actions">
+        <button class="link-btn" id="tourSkip" type="button">Skip tour</button>
+        <span class="spacer"></span>
+        <button class="btn ghost sm" id="tourBack" type="button">Back</button>
+        <button class="btn accent sm" id="tourNext" type="button">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="tooltip glass" id="tooltip" role="tooltip" hidden></div>
+  <div class="toasts" id="toasts" aria-live="polite" aria-atomic="false"></div>
+  <canvas class="confetti" id="confetti" aria-hidden="true"></canvas>
+  <div id="ytImporter" class="sr-only" aria-hidden="true"></div>
+</body>
+</html>
